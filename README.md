@@ -1,49 +1,236 @@
-# Delivery Driver — WinForms MVP
+# Delivery Driver
 
-A small reference prototype for the Programming on Windows midterm. The project targets **.NET Framework 4.7.2** and uses only Windows Forms, GDI+ drawing, and the standard .NET libraries. It needs no external image or audio files.
+**A route-planning traffic puzzle built with C# Windows Forms.**
 
-## Run it
+Delivery Driver is a grid-based game developed for the **Programming on Windows** module. The player plans a delivery route by dragging across connected road tiles, then watches the delivery vehicle follow that route while timed traffic moves through the neighbourhood. The challenge is to reach the customer before the delivery timer expires without colliding with another vehicle.
 
-1. Open `DeliveryDriverDemo.sln` in Visual Studio on Windows.
-2. Make sure the **.NET Framework 4.7.2 Developer Pack/Targeting Pack** is installed.
-3. Set `DeliveryDriverDemo` as the startup project and press **F5**.
+The application targets **.NET Framework 4.7.2** and is built with Windows Forms and GDI+ drawing.
 
-The form opens maximized. Resize it to see that the grid and mouse-to-cell conversion stay aligned.
+**Repository:** [PhungNgocMinh/Delivery-Driver](https://github.com/PhungNgocMinh/Delivery-Driver)
+
+---
+
+## Screenshots
+
+### Main menu
+
+![Main menu](screenshots/main-menu.png)
+
+### Level selection
+
+![Level selection](screenshots/level-selection.png)
+
+### Gameplay — planning a route
+
+![Gameplay planning](screenshots/gameplay-planning.gif)
+
+### Gameplay — delivery in progress
+
+![Gameplay running](screenshots/gameplay-running.gif)
+
+### Result and leaderboard
+
+![Result and leaderboard](screenshots/leaderboard.png)
+
+### Help and About
+
+![Help and About](screenshots/help-about.png)
+
+---
+
+## Features
+
+### Route planning
+
+- Plan a route by holding the left mouse button on the depot (`S`) and dragging across the map.
+- Each new tile must be directly adjacent in one of the four cardinal directions.
+- Houses, grass, and other blocked tiles cannot be entered.
+- A tile cannot be visited twice; dragging back over the previous tile removes the last route step.
+- The route must reach the customer (`F`) before **Go** can start the delivery.
+- The HUD displays the route length and the level's ink limit.
+
+### Delivery and terrain
+
+- The delivery vehicle follows the confirmed route one tile at a time.
+- Road movement uses the normal step interval; mud slows the vehicle, while highway tiles make it move faster.
+- The game has separate planning and delivery countdowns. Each level defines its delivery time limit and route-length limit.
+- The player can pause and resume the simulation. The **P** key toggles pause/resume.
+
+### Timed traffic and collisions
+
+- Traffic vehicles follow fixed routes with configurable movement intervals and start delays.
+- Both looping and ping-pong movement patterns are supported.
+- Traffic routes are loaded as part of each level configuration, so the number and behaviour of vehicles can differ by level.
+- The game detects both same-tile collisions and vehicles swapping positions during the same update.
+- A delivery can end in a win, a collision loss, or a timeout.
+
+### Levels
+
+The repository includes three text-based levels:
+
+| Level | Name | Delivery time | Route limit | Traffic setup |
+|---|---|---:|---:|---|
+| 1 | First Delivery | 50 seconds | 34 tiles | Patrol car using ping-pong movement |
+| 2 | City Traffic | 45 seconds | 32 tiles | Loop car and ping-pong shuttle van |
+| 3 | Downtown Rush | 40 seconds | 28 tiles | Fast sedan, city bus, and east truck |
+
+Level layouts and traffic routes are stored in the `Levels/` directory. The level loader reads the level information, map grid, and vehicle definitions from text files.
+
+### Menus and support screens
+
+- **Main Menu:** Play, Leaderboard, Help, About, and Exit.
+- **Level Selection:** choose one of the available delivery challenges before starting.
+- **Help:** explains the mouse controls, route rules, tile types, terrain speeds, traffic timing, and win/loss conditions.
+- **About:** provides the project and team information, with a section for asset credits.
+
+### Progress and leaderboard
+
+- A play session records the player's name and results across the three levels.
+- The leaderboard compares sessions by completed levels, then total route tiles used, and then total planning time. Completing more levels is ranked higher; shorter routes and faster planning break ties.
+- The leaderboard displays the leading session records in a table.
+- Session records are stored locally in the user's application data directory, rather than being committed to the Git repository.
+
+### Audio and settings
+
+- The audio system provides background music, interface click sounds, an engine sound, and win, lose, and crash effects.
+- The main menu and game screen provide mute and volume controls.
+- The mute and volume settings are saved locally and reused in later sessions.
+- Audio files are generated by the application when needed and stored in the local application data directory; separate music or sound downloads are not required by the current implementation.
+
+### Responsive game rendering
+
+- The map is drawn on a custom double-buffered WinForms panel.
+- Tile size and offsets are recalculated when the panel is resized, keeping the map and mouse input aligned.
+- Vehicles are drawn with their current heading so they face the direction in which they travel.
+
+---
 
 ## Controls
 
-- Hold the left mouse button on `S` (start) and drag one road tile at a time.
-- A route can only extend onto a 4-direction adjacent drivable tile that has not already been visited.
-- Dragging back onto the previous tile undoes the last step.
-- **GO** becomes enabled only after the route reaches `F` (finish).
-- **Undo last tile**, **Clear route**, and **Retry / Reset** reset the route or state.
+| Action | Control |
+|---|---|
+| Begin drawing a route | Hold the left mouse button on `S` and drag along the roads |
+| Extend the route | Drag to a valid adjacent tile |
+| Undo the most recent route step | Drag back onto the previous tile, or use **Undo** |
+| Remove the planned route | **Clear route** |
+| Start the delivery | **Go** (available when the route reaches `F`) |
+| Pause / resume | **P** key or the Pause / Resume button |
+| Toggle mute | **M** key or the mute control |
+| Adjust volume | Volume slider in the audio control panel |
+| Try the level again | **Retry** after the level ends |
+| Continue after a win | **Next Level**, when another level is available |
 
-## Demo checklist
+---
 
-- Hardcoded 16 × 10 map with houses, roads, intersections, mud, highway, start, and finish.
-- Double-buffered map panel with resize-aware cell size and offsets.
-- Drag-to-draw path validation, backtracking undo, clear, ink limit, and Go validation.
-- Driver advances tile-by-tile; mud slows it and highway speeds it up.
-- Two deterministic traffic vehicles: one loops and one ping-pongs.
-- Same-cell and swap collision checks; win, crash, timeout, and retry states.
-- Minimal HUD for state, remaining time, and route length.
+## Getting started
 
-## Suggested routes for a live demo
+### Requirements
 
-- **Risky / likely to crash:** draw straight along the top road from `S` to `F`.
-- **Safer detour:** from `S`, go down the left road to row 4, right one tile to column 2, down to row 7, travel along the lower road to column 13, go up to row 4, right to column 14, then up to `F`. It is longer, but avoids the central traffic block for most of the route.
+- Windows
+- Visual Studio with Windows Forms support
+- **.NET Framework 4.7.2 Developer Pack / Targeting Pack**
 
-Traffic uses fixed routes and intervals, so play outcomes are deterministic for the same start conditions. Exact outcomes can still depend on how much time elapses between pressing GO and the Windows timer's first update.
+### Build and run
 
-## Source layout
+1. Clone or download this repository:
 
-- `GameMap.cs` — the hardcoded map and drivable tile rules.
-- `TrafficVehicle.cs` — loop / ping-pong route timing.
-- `GameEngine.cs` — route rules, game states, movement, collision, win/lose checks.
-- `GamePanel.cs` — map rendering and mouse conversion.
-- `GameForm.cs` — HUD, buttons, and WinForms timer.
-- `Program.cs` — application entry point.
+   ```bash
+   git clone https://github.com/PhungNgocMinh/Delivery-Driver.git
+   ```
 
-## Important coursework note
+2. Open `DeliveryDriverDemo.sln` in Visual Studio.
+3. Confirm that the project targets **.NET Framework 4.7.2** and that the targeting pack is installed.
+4. Set `DeliveryDriverDemo` as the startup project.
+5. Build the solution and press **F5** to run the application.
 
-The project brief says students should design their own UI and not rely on generative AI to create the entire UI automatically. Use this prototype to understand the logic and interaction, then adapt/rebuild the layout and visual style yourselves before submitting it. The optional items from the final-project document (leaderboard, sound, menus, multiple levels, level files, traffic lights, and polished exception handling) are intentionally not included in this MVP.
+The application starts at the main menu. Choose **Play**, select a level, and begin planning the delivery route.
+
+---
+
+## Level file format
+
+Levels are stored as text files in `Levels/`. A level file is divided into sections:
+
+- `[INFO]` — level name, delivery time limit, and ink/route limit.
+- `[MAP]` — the tile grid.
+- `[VEHICLES]` — traffic vehicle name, movement mode, step interval, start delay, and route coordinates.
+
+The map uses these tile characters:
+
+| Character | Meaning | Traversable |
+|---|---|---|
+| `G` | Grass | No |
+| `H` | House | No |
+| `R` | Road | Yes |
+| `I` | Intersection | Yes |
+| `M` | Mud | Yes — slow |
+| `B` | Highway | Yes — fast |
+| `S` | Start / depot | Yes |
+| `F` | Finish / customer | Yes |
+
+Traffic route coordinates use `column,row` order. Vehicle movement modes are `loop` and `pingpong`.
+
+---
+
+## Project structure
+
+| File / directory | Responsibility |
+|---|---|
+| `Program.cs` | Application entry point and application-wide audio initialization/shutdown |
+| `MainMenuForm.cs` | Main menu and navigation to the other screens |
+| `LevelSelectionForm.cs` | Level selection interface |
+| `GameForm.cs` | Gameplay window, HUD, controls, timers, level flow, and result handling |
+| `GamePanel.cs` | Map rendering, route drawing, vehicle drawing, and mouse-to-grid conversion |
+| `GameEngine.cs` | Game states, route validation, timers, driver movement, scoring/ranking data, and collision checks |
+| `GameMap.cs` | Tile grid, map coordinates, start/finish positions, and traversability rules |
+| `TrafficVehicle.cs` | Traffic routes, timing, loop/ping-pong movement, and heading |
+| `LevelLoader.cs` | Reads and validates level files and creates level map/vehicle data |
+| `HelpForm.cs` | Instructions and gameplay reference |
+| `AboutForm.cs` | Project, team, and asset-credit information |
+| `ScoreRecord.cs` | Data model for a player's multi-level session record |
+| `ScoreBoard.cs` | Saves, loads, and ranks leaderboard records |
+| `ScoreBoardForm.cs` | Displays leaderboard records in a table |
+| `AudioManager.cs` | Audio playback, channels, volume, and mute state |
+| `AudioControlPanel.cs` | Mute and volume controls used by the interface |
+| `SoundSynth.cs` | Generates the WAV audio files used by the game |
+| `AppData.cs` | Local application-data paths and persistent audio settings |
+| `Levels/` | Text configuration files for the playable levels |
+
+---
+
+## Local application data
+
+The game stores user-specific data under:
+
+```text
+%LOCALAPPDATA%\DeliveryDriverDemo\
+```
+
+This location is used for the leaderboard, saved audio settings, and generated audio files. These files are created locally and are not part of the level data committed to the repository.
+
+---
+
+## Development team
+
+| Role | Main responsibility |
+|---|---|
+| T.M.H | Map structure, level data, and level loading |
+| [@dangtanphat](https://github.com/dangtanphat2007-cloud) | Game engine, driver movement, traffic, and collision logic |
+| [@AcesReturn](https://github.com/AcesReturn) | Leaderboard, session records, and audio system |
+| [@me](https://github.com/AcesReturn) | User interface, menus, integration, and project documentation |
+
+See the in-game **About** screen for the team's names, student IDs, and class information.
+
+---
+
+## Credits
+
+The current game screen uses GDI+ drawing for the map, tiles, and vehicles. The audio system generates its WAV files at runtime. Add attribution here if third-party images, sounds, music, fonts, or other assets are introduced in a later revision.
+
+---
+
+## Repository
+
+Source code, level files, and project history are available at:
+
+[https://github.com/PhungNgocMinh/Delivery-Driver](https://github.com/PhungNgocMinh/Delivery-Driver)
